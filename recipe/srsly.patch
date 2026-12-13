@@ -1,0 +1,27 @@
+--- a/spacy_transformers/data_classes.py	2026-12-13 11:49:15.874167100 +0200
++++ b/spacy_transformers/data_classes.py	2026-12-13 11:49:16.243320600 +0200
+@@ -227,20 +227,22 @@
+         return self
+ 
+ 
+-@srsly.msgpack_encoders("transformerdata")
+ def serialize_transformer_data(obj, chain=None):
+     if isinstance(obj, TransformerData):
+         return {"__transformerdata__": obj.to_dict()}
+     return obj if chain is None else chain(obj)
+ 
+ 
+-@srsly.msgpack_decoders("transformerdata")
+ def deserialize_transformer_data(obj, chain=None):
+     if "__transformerdata__" in obj:
+         return TransformerData.empty().from_dict(obj["__transformerdata__"])
+     return obj if chain is None else chain(obj)
+ 
+ 
++srsly.msgpack_encoders.register("transformerdata", func=serialize_transformer_data)
++srsly.msgpack_decoders.register("transformerdata", func=deserialize_transformer_data)
++
++
+ @dataclass
+ class FullTransformerBatch:
+     """Holds a batch of input and output objects for a transformer model. The
